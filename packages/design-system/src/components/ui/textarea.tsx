@@ -20,8 +20,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ classNa
                 'hover:border-border-interactive-hover focus:border-border-interactive-hover',
                 // Invalid
                 'aria-invalid:border-status-danger-border',
-                // Disabled — dedicated tokens, no opacity
-                'disabled:cursor-not-allowed disabled:border-border-disabled disabled:bg-state-selected-muted disabled:text-text-disabled disabled:placeholder:text-text-disabled',
+                // Disabled — keep the interactive border, only the bg + text switch to the disabled tokens; no opacity
+                'disabled:cursor-not-allowed disabled:border-border-interactive disabled:bg-state-selected-muted disabled:text-text-disabled disabled:placeholder:text-text-disabled',
                 className
             )}
             {...props}

@@ -17,8 +17,8 @@ export const inputVariants = cva(
         'hover:border-border-interactive-hover focus:border-border-interactive-hover',
         // Invalid
         'aria-invalid:border-status-danger-border',
-        // Disabled — dedicated tokens, no opacity (Figma state/selectedMuted bg, border/disabled, text/disabled)
-        'disabled:cursor-not-allowed disabled:border-border-disabled disabled:bg-state-selected-muted disabled:text-text-disabled disabled:placeholder:text-text-disabled',
+        // Disabled — keep the interactive border (Figma), only the bg + text switch to the disabled tokens; no opacity
+        'disabled:cursor-not-allowed disabled:border-border-interactive disabled:bg-state-selected-muted disabled:text-text-disabled disabled:placeholder:text-text-disabled',
         // File-input affordance
         'file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-text-strong file:text-ds-md file:font-ds-medium'
     ],
