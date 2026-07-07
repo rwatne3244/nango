@@ -88,6 +88,17 @@ export function allowsFreeTextFilter(dimension: AnyBreakdownDimension): boolean 
 }
 
 /**
+ * Whether the filter dropdown lists this dimension's *entire* value set rather than a top-N slice.
+ * True for the enumerated dimensions (environment, status), whose handful of values always fit in
+ * the fetched list — so a value's absence from that list reliably means the metric has no data for
+ * it. "Apply to all" relies on this to skip metrics a filter value has no data in; it can't for
+ * open-ended id/name dims, whose long tail spills past the fetched cap.
+ */
+export function isFullyEnumeratedDimension(dimension: AnyBreakdownDimension): boolean {
+    return ENUMERATED_DIMENSIONS.has(dimension);
+}
+
+/**
  * The breakdown dimension actually sent to the query. Group and filter may target the same
  * dimension — the backend rejects that degenerate split, so the filter wins and the grouping is
  * dropped from the query. (The grouping stays in the URL, so clearing the filter restores it.)

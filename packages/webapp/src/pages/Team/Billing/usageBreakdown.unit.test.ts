@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    allowsFreeTextFilter,
     BREAKDOWN_DIMENSIONS,
     DIMENSION_LABELS,
     formatDimensionValue,
+    isFullyEnumeratedDimension,
     metricsSupportingDimension,
     parseFilterParam,
     resolveBreakdownDimension
@@ -99,5 +101,25 @@ describe('resolveBreakdownDimension', () => {
 
     it('returns null when there is no group', () => {
         expect(resolveBreakdownDimension(null, { dimension: 'integration_id' })).toBeNull();
+    });
+});
+
+describe('isFullyEnumeratedDimension', () => {
+    it('is true only for the fully-enumerated dimensions (environment, status)', () => {
+        expect(isFullyEnumeratedDimension('environment_id')).toBe(true);
+        expect(isFullyEnumeratedDimension('success')).toBe(true);
+    });
+
+    it('is false for open-ended id/name dimensions with a long tail', () => {
+        expect(isFullyEnumeratedDimension('integration_id')).toBe(false);
+        expect(isFullyEnumeratedDimension('connection_id')).toBe(false);
+        expect(isFullyEnumeratedDimension('model')).toBe(false);
+    });
+
+    it('is the inverse of allowsFreeTextFilter (enumerated ⇒ no free text)', () => {
+        const dimensions: AnyBreakdownDimension[] = ['environment_id', 'success', 'integration_id', 'connection_id', 'model', 'package', 'callsite'];
+        for (const d of dimensions) {
+            expect(isFullyEnumeratedDimension(d)).toBe(!allowsFreeTextFilter(d));
+        }
     });
 });

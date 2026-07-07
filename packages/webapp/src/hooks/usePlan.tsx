@@ -266,6 +266,40 @@ export function useApiGetBillingUsageTopDimensionValues<M extends UsageMetric>(
  * filter popover opens so picking a dimension shows its values instantly instead of spinning
  * through a fetch. No-ops per dimension while the cached values are still fresh.
  */
+/**
+ * Resolvers for "does (metric, dimension) hold value V", read against the top-dimension-values
+ * cache. Backs "Apply to all": a filter should only fan out to metrics that actually carry the
+ * value, and for a fully-enumerated dimension the fetched list is the complete value set, so
+ * absence from it means the metric has no data for the value. `cachedHasValue` reads the warm
+ * cache synchronously (undefined when not fetched yet, so callers can stay optimistic until it
+ * lands); `ensureHasValue` fetches on demand. Both key on `limit` so they share the cache the
+ * filter popover and label lookups already populate — pass the same limit those use.
+ */
+export function useBillingUsageValueAvailability(env: string, timeframe: { start: string; end: string } | undefined, limit: number) {
+    const queryClient = useQueryClient();
+    const cachedHasValue = useCallback(
+        (metric: UsageMetric, dimension: string, value: string): boolean | undefined => {
+            const cached = queryClient.getQueryData<GetBillingUsageTopDimensionValues['Success']>(
+                topDimensionValuesQueryKey(timeframe, metric, dimension, limit)
+            );
+            return cached ? cached.data.values.some((v) => v.id === value) : undefined;
+        },
+        [queryClient, timeframe, limit]
+    );
+    const ensureHasValue = useCallback(
+        async (metric: UsageMetric, dimension: string, value: string): Promise<boolean> => {
+            const data = await queryClient.ensureQueryData({
+                staleTime: TOP_DIMENSION_VALUES_STALE_TIME,
+                queryKey: topDimensionValuesQueryKey(timeframe, metric, dimension, limit),
+                queryFn: fetchTopDimensionValues(env, metric, dimension, timeframe, limit)
+            });
+            return data.data.values.some((v) => v.id === value);
+        },
+        [queryClient, env, timeframe, limit]
+    );
+    return { cachedHasValue, ensureHasValue };
+}
+
 export function useApiPrefetchBillingUsageTopDimensionValues(
     env: string,
     metric: UsageMetric,
